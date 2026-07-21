@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ClearMind">
+<title>ClearMind</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--surface:#1a1d26;--surface2:#22263a;--border:#2a2f42;--text:#e8e6e0;--dim:#8a8fa8;--accent:#4a9d8f;--accent-dim:#2d5e57;--amber:#c9943a;--amber-dim:#7a5920;--danger:#c94a4a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.6;display:flex;flex-direction:column;min-height:100vh}
+a{color:var(--accent);text-decoration:underline}
+#app{display:flex;flex-direction:column;flex:1}
+header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg);position:sticky;top:0;z-index:100}
+.logo{font-size:17px;font-weight:600;letter-spacing:-.02em}.logo span{color:var(--accent)}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.user-name{font-size:12px;color:var(--dim)}
+nav{display:flex;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:49px;z-index:99}
+nav button{flex:1;background:none;border:none;color:var(--dim);padding:11px 6px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+nav button.active{color:var(--accent);border-bottom-color:var(--accent)}
+nav button:disabled{opacity:.3;cursor:not-allowed}
+.screen{display:none;padding:20px;max-width:700px;margin:0 auto;width:100%;flex:1}
+.screen.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+.card h2{font-size:16px;font-weight:600;margin-bottom:8px}
+.card p{color:var(--dim);font-size:13px;line-height:1.65;margin-bottom:12px}
+.card p:last-child{margin-bottom:0}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--dim);margin-bottom:5px;letter-spacing:.02em}
+input[type=text],input[type=email],input[type=password]{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+input:focus{border-color:var(--accent)}
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .2s;white-space:nowrap}
+.btn:hover{opacity:.85}.btn:active{opacity:.7}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--dim)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--text)}
+.btn-sm{padding:7px 13px;font-size:12px}
+.btn-full{width:100%}
+#screen-auth{display:flex;align-items:center;justify-content:center;min-height:80vh;padding:20px}
+.auth-box{width:100%;max-width:400px}
+.auth-box .logo{font-size:22px;margin-bottom:4px}
+.auth-tabs{display:flex;margin-bottom:20px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.auth-tab{flex:1;background:none;border:none;padding:9px;font-family:'Inter',sans-serif;font-size:13px;color:var(--dim);cursor:pointer;transition:all .2s}
+.auth-tab.active{background:var(--accent);color:#fff}
+.auth-link{font-size:12px;color:var(--accent);background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;font-family:'Inter',sans-serif}
+.auth-footer{margin-top:12px;text-align:center;font-size:12px;color:var(--dim)}
+.err{background:#2a1a1a;border:1px solid var(--danger);border-radius:8px;padding:10px 13px;font-size:13px;color:#e8a0a0;margin-bottom:12px}
+.ok{background:#1a2a22;border:1px solid var(--accent);border-radius:8px;padding:10px 13px;font-size:13px;color:#a0e8d0;margin-bottom:12px}
+.assess-intro{text-align:center;padding:32px 0}
+.assess-intro h1{font-size:24px;font-weight:600;letter-spacing:-.03em;margin-bottom:10px}
+.assess-intro p{color:var(--dim);font-size:13px;max-width:420px;margin:0 auto 14px;line-height:1.7}
+.progress-wrap{margin-bottom:24px}
+.progress-bar{background:var(--surface2);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s ease}
+.progress-label{font-size:11px;color:var(--dim);margin-bottom:6px;display:flex;justify-content:space-between}
+.domain-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.domain-title{font-size:17px;font-weight:600;margin-bottom:18px;letter-spacing:-.02em}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px}
+.qtext{font-size:13px;line-height:1.65;margin-bottom:13px}
+.likert{display:flex;gap:5px}
+.lb{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--dim);padding:9px 2px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;text-align:center}
+.lb:hover{border-color:var(--accent);color:var(--text)}.lb.sel{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.ll{display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:var(--dim)}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+.qctr{font-size:12px;color:var(--dim)}
+.profile-hdr{text-align:center;margin-bottom:24px}
+.profile-hdr h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px}
+.profile-hdr p{color:var(--dim);font-size:13px}
+#radar-canvas{display:block;margin:0 auto 24px;max-width:100%}
+.scores-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.sc-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.sc-name{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.sc-val{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.sc-val span{font-size:12px;font-weight:400;color:var(--dim)}
+.sbar{height:2px;background:var(--surface2);border-radius:2px;margin-bottom:6px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.sc-interp{font-size:11px;color:var(--dim);line-height:1.5}
+.ibox{background:var(--surface);border-left:3px solid var(--amber);border-radius:10px;padding:14px;margin-bottom:10px}
+.ibox h4{font-size:12px;font-weight:600;color:var(--amber);margin-bottom:4px}
+.ibox p{font-size:12px;color:var(--dim);line-height:1.6}
+.coach-hdr{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.rog-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent-dim),var(--accent));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.coach-meta h3{font-size:15px;font-weight:600}.coach-meta p{font-size:11px;color:var(--dim)}
+.cw{min-height:300px;max-height:420px;overflow-y:auto;margin-bottom:12px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.cw::-webkit-scrollbar{width:3px}.cw::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.msg{display:flex;flex-direction:column;max-width:92%}
+.msg.user{align-self:flex-end;align-items:flex-end}.msg.rog{align-self:flex-start;align-items:flex-start}
+.mb{padding:11px 14px;border-radius:11px;font-size:13px;line-height:1.7}
+.msg.user .mb{background:var(--accent-dim);border:1px solid var(--accent);color:var(--text);border-bottom-right-radius:3px;font-family:'Inter',sans-serif}
+.msg.rog .mb{background:var(--surface);border:1px solid var(--border);color:#d4c9b0;font-family:'Lora',serif;font-size:13.5px;line-height:1.8;border-bottom-left-radius:3px}
+.ml{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.ti{display:flex;gap:4px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:11px;border-bottom-left-radius:3px}
+.td{width:5px;height:5px;border-radius:50%;background:var(--dim);animation:tp 1.2s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes tp{0%,60%,100%{opacity:.3;transform:scale(.85)}30%{opacity:1;transform:scale(1)}}
+.cia{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;line-height:1.5;resize:none;outline:none;min-height:42px;max-height:130px;transition:border-color .2s}
+textarea:focus{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 11px;font-size:11px;color:var(--dim);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.coach-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.settings-section{margin-bottom:24px}
+.settings-section h3{font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px}
+.key-stored{font-size:12px;color:var(--accent)}
+.loading{text-align:center;padding:48px;color:var(--dim);font-size:13px}
+.spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.notice{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:32px;text-align:center}
+.notice p{color:var(--dim);font-size:13px;margin-bottom:16px;line-height:1.6}
+@media(max-width:480px){.scores-grid{grid-template-columns:1fr}.nav-row .btn{padding:7px 10px;font-size:11px}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="screen-auth" style="display:none">
+  <div class="auth-box">
+    <div class="logo" style="margin-bottom:4px">Clear<span>Mind</span></div>
+    <p style="font-size:13px;color:var(--dim);margin-bottom:20px">Brain-mapping and coaching for high-ability minds.</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="showAuthTab('login')">Sign in</button>
+      <button class="auth-tab" onclick="showAuthTab('signup')">Create account</button>
+    </div>
+    <div id="auth-err"></div>
+    <div id="auth-ok"></div>
+    <div id="tab-login">
+      <div class="field"><label>Email</label><input type="email" id="l-email" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••"></div>
+      <button class="btn btn-full" onclick="doLogin()">Sign in</button>
+      <div class="auth-footer"><button class="auth-link" onclick="showAuthTab('reset')">Forgot password?</button></div>
+    </div>
+    <div id="tab-signup" style="display:none">
+      <div class="field"><label>First name</label><input type="text" id="s-name" placeholder="Neil"></div>
+      <div class="field"><label>Email</label><input type="email" id="s-email" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="s-pass" placeholder="Min 8 characters"></div>
+      <button class="btn btn-full" onclick="doSignup()">Create account</button>
+    </div>
+    <div id="tab-reset" style="display:none">
+      <p style="color:var(--dim);font-size:13px;margin-bottom:14px">Enter your email and we will send a reset link.</p>
+      <div class="field"><label>Email</label><input type="email" id="r-email" placeholder="you@example.com"></div>
+      <button class="btn btn-full" onclick="doReset()">Send reset link</button>
+      <div class="auth-footer"><button class="auth-link" onclick="showAuthTab('login')">Back to sign in</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-app" style="display:none">
+  <header>
+    <div class="logo">Clear<span>Mind</span></div>
+    <div class="hdr-right">
+      <span class="user-name" id="hdr-name"></span>
+      <button class="btn btn-ghost btn-sm" onclick="doSignout()">Sign out</button>
+    </div>
+  </header>
+  <nav>
+    <button class="active" onclick="goTo('assess')" id="nav-assess">Assessment</button>
+    <button onclick="goTo('profile')" id="nav-profile" disabled>Profile</button>
+    <button onclick="goTo('coach')" id="nav-coach" disabled>Rog</button>
+    <button onclick="goTo('settings')" id="nav-settings">Settings</button>
+  </nav>
+
+  <div class="screen active" id="screen-assess">
+    <div id="assess-intro" class="assess-intro">
+      <h1>Your Brain Profile</h1>
+      <p>68 questions across 9 domains. Rate each statement honestly — there are no good or bad answers. This is a map, not a judgement.</p>
+      <p style="font-size:12px">1 = Rarely/Never &nbsp;·&nbsp; 5 = Almost Always</p>
+      <button class="btn" style="margin-top:20px" onclick="startAssessment()">Begin Assessment</button>
+    </div>
+    <div id="assess-q" style="display:none">
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="prog-label"></span><span id="prog-pct"></span></div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+      </div>
+      <div class="domain-label" id="d-label"></div>
+      <div class="domain-title" id="d-title"></div>
+      <div id="q-container"></div>
+      <div class="nav-row">
+        <button class="btn btn-ghost btn-sm" id="btn-prev" onclick="prevDomain()">← Back</button>
+        <span class="qctr" id="q-ctr"></span>
+        <button class="btn btn-sm" id="btn-next" onclick="nextDomain()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-profile">
+    <div class="profile-hdr">
+      <h2>Your Brain Profile</h2>
+      <p id="profile-date"></p>
+    </div>
+    <canvas id="radar-canvas" width="460" height="390"></canvas>
+    <div class="scores-grid" id="scores-grid"></div>
+    <div id="insights"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn" onclick="goTo('coach')">Talk to Rog →</button>
+      <button class="btn btn-ghost btn-sm" onclick="confirmRetake()">Retake Assessment</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-coach">
+    <div id="coach-noprofile" class="notice" style="display:none">
+      <p>Complete your assessment first so Rog has your full brain profile to work from.</p>
+      <button class="btn" onclick="goTo('assess')">Start Assessment</button>
+    </div>
+    <div id="coach-nokey" class="notice" style="display:none">
+      <p>Add your Claude API key in Settings to start coaching sessions with Rog.</p>
+      <button class="btn" onclick="goTo('settings')">Go to Settings</button>
+    </div>
+    <div id="coach-main" style="display:none">
+      <div class="coach-hdr">
+        <div class="rog-av">🧠</div>
+        <div class="coach-meta"><h3>Rog</h3><p>Personal coach — knows your full brain profile</p></div>
+      </div>
+      <div class="chips" id="chips">
+        <div class="chip" onclick="useChip(this)">I am stuck and cannot start</div>
+        <div class="chip" onclick="useChip(this)">I have been avoiding something for days</div>
+        <div class="chip" onclick="useChip(this)">I feel like I am wasting my potential</div>
+        <div class="chip" onclick="useChip(this)">Walk me through my main blockers</div>
+        <div class="chip" onclick="useChip(this)">Why do I keep self-sabotaging?</div>
+        <div class="chip" onclick="useChip(this)">I need help making a decision</div>
+      </div>
+      <div class="cw" id="chat-window"></div>
+      <div class="cia">
+        <textarea id="chat-input" placeholder="Talk to Rog..." rows="1" onkeydown="chatKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="btn" onclick="sendMsg()" id="send-btn">Send</button>
+      </div>
+      <div class="coach-actions">
+        <span id="conv-label" style="font-size:11px;color:var(--dim)"></span>
+        <button class="btn btn-ghost btn-sm" onclick="newConversation()">New conversation</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-settings">
+    <div class="settings-section">
+      <h3>API Key</h3>
+      <div class="card">
+        <h2>Claude API Key</h2>
+        <p>Powers Rog. Get yours at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. Stored securely in your Supabase account — never exposed after saving.</p>
+        <div class="field">
+          <label>API Key</label>
+          <div class="input-row">
+            <input type="password" id="claude-key-input" placeholder="sk-ant-...">
+            <button class="btn btn-sm" onclick="saveClaudeKey()">Save</button>
+          </div>
+        </div>
+        <div id="claude-key-status"></div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <h3>Account</h3>
+      <div class="card">
+        <h2>Signed in as</h2>
+        <p id="settings-email" style="margin-bottom:12px"></p>
+        <button class="btn btn-ghost btn-sm" onclick="doSignout()">Sign out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-loading" style="display:flex;align-items:center;justify-content:center;min-height:100vh">
+  <div class="loading"><div class="spinner"></div>Loading ClearMind…</div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const SUPA_URL='https://fnmvqdgocexdqjxbiywu.supabase.co';
+const SUPA_KEY='sb_publishable_KedMzjcqAxAQAdU9zRNnew_eRDv8Wu_';
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+
+const DOMAINS=[
+  {id:'exec',title:'Executive Function',desc:'Task initiation and follow-through capacity',questions:["I start tasks I genuinely intend to complete, but something stops me from beginning even when conditions seem right.","I can plan something in detail in my head but struggle to translate that plan into sequential action.","I leave tasks partially done — not from lack of interest, but because momentum stalls at a transition point.","Routine maintenance tasks accumulate until they become a crisis.","I find it easier to start something new than to return to something already in progress.","When a task has more than three steps, I lose track of where I am or what comes next.","I perform significantly better under external pressure or a deadline than I do with open-ended time.","I complete tasks that interest me with ease but find neutral-importance tasks nearly impossible to begin."]},
+  {id:'attn',title:'Attention Architecture',desc:'How your attention is structured and where it costs you',questions:["When I am genuinely interested in something, I can focus with an intensity that excludes everything else, including things I need to do.","In low-stimulation environments, my attention drifts involuntarily.","I notice details, patterns, or anomalies that others around me appear to miss.","I struggle to filter background noise or competing conversations when trying to concentrate.","My best thinking tends to happen at unexpected times — in the shower, on a walk, in the middle of the night.","I can hold a complex idea vividly in my mind, but when I try to write it down it loses something.","I find it difficult to sustain attention on tasks I find boring, even when the stakes are high.","I frequently switch between tasks not because I have finished, but because my attention has moved on involuntarily."]},
+  {id:'emo',title:'Emotional Regulation',desc:'Emotional intensity and recovery bandwidth',questions:["My emotional responses to events feel larger or more intense than those of people around me.","Criticism — even mild or constructive — can derail my focus or mood for hours.","I experience strong emotional reactions to perceived injustice, incompetence, or inefficiency in others.","Once I am frustrated or overwhelmed, it takes significant time before I can think clearly again.","I mask how I am feeling in professional or social contexts, then experience it more intensely later when alone.","Excitement and enthusiasm can feel as disruptive to my functioning as anxiety.","I sometimes make decisions driven by the need to escape an emotional state rather than by logic.","I have a long memory for moments where I felt humiliated, dismissed, or underestimated."]},
+  {id:'mem',title:'Working Memory & Cognitive Load',desc:'Cognitive load capacity and compensation strategies',questions:["I forget what I went to do mid-action.","I lose track of conversations when I am also trying to remember something else at the same time.","I can hold a sophisticated multi-part problem in my mind temporarily, but it disappears if interrupted.","I rely heavily on external systems to compensate for what I cannot hold in my head reliably.","When I am cognitively overloaded, I shut down, go blank, or become unexpectedly irritable.","I sometimes appear to forget agreements or decisions made verbally — not from indifference, but because they did not encode reliably.","I perform better when I can write things down or think out loud than when I am expected to hold everything mentally."]},
+  {id:'time',title:'Time Perception & Urgency',desc:'Your relationship with time, urgency, and forward planning',questions:["I consistently misjudge how long tasks will take, in both directions.","Time feels abstract until a deadline is imminent — then it suddenly becomes very real.","I lose track of time completely when absorbed in something, and am genuinely surprised by how much has passed.","I find it difficult to start a task if there is a gap before an appointment — the whole block of time feels unusable.","I operate in two modes: urgency and drift. Steady middle-ground progress feels difficult to sustain.","I am chronically late not from disrespect but because transitions take longer than I predict.","I find it hard to plan for things more than a few days out — the future feels unreal until it becomes the present."]},
+  {id:'mask',title:'Masking & Social Energy',desc:'The performance cost of social functioning',questions:["I adapt how I speak, behave, and present myself significantly depending on who I am with.","Social interactions that appear effortless from the outside leave me drained afterwards.","I have spent significant energy across my life learning how to appear normal or competent in ways that others seem to do automatically.","I often know what the socially expected response is, but it does not come naturally — I calculate it.","I feel most like myself when alone, or with a very small number of people who do not require me to perform.","I sometimes avoid situations not because I cannot handle them, but because the cost of handling them is not worth it.","I find small talk genuinely effortful — not because I dislike people, but because it follows rules I find arbitrary.","There is a version of me that others see and a version that exists privately, and they are meaningfully different."]},
+  {id:'self',title:'Self-Concept & Shame',desc:'Your internal narrative around capability and potential',questions:["I am aware that my potential is higher than what I consistently demonstrate in day-to-day life.","I have a history of being told I could do more or not live up to my ability, and some part of me has internalised that.","I find it difficult to pursue things I care deeply about in case I fail — the stakes feel too personal.","I sometimes self-sabotage at critical moments, particularly when success would mean increased visibility or expectation.","I compare my internal experience to others' external performance and consistently find myself wanting.","I find it hard to accept praise or credit, even when I know intellectually I have earned it.","I carry a low-level background sense that I am functioning below capacity, and that I should be further along than I am."]},
+  {id:'str',title:'Strengths Profile',desc:'Where your brain genuinely excels',reverse:true,questions:["I can see connections between ideas, disciplines, or fields that are not obviously related.","When a problem genuinely interests me, I can sustain extraordinarily deep focus and produce high-quality work.","I think in systems — I naturally see how parts fit together and where the failure points are.","I am highly attuned to the emotional states and needs of people around me, sometimes before they are.","I generate ideas rapidly and abundantly — the challenge is execution, not imagination.","I learn new things quickly when the material engages me, often reaching competency faster than average.","I have strong moral and ethical instincts and find it genuinely difficult to act against my values.","I bring energy, intensity, and genuine enthusiasm to things I care about that others find infectious."]},
+  {id:'env',title:'Environmental Fit',desc:'How well your life structure matches your brain',reverseIdx:[0,1,2,4],questions:["My current daily structure gives me meaningful control over when and how I do my best work.","The people I spend the most time with energise rather than deplete me.","My work or primary occupation makes use of my actual strengths most of the time.","I frequently feel like I am operating inside systems or structures that were not designed for how my brain works.","I have found workarounds and adaptations that genuinely help me function — I am not just white-knuckling it.","My environment rewards consistency and compliance more than creativity and intensity, and I lose in that trade.","If I could design my own day from scratch, it would look significantly different from how my days currently look."]}
+];
+
+const INTERP={
+  exec:s=>s>=4?"Task initiation is a significant daily challenge — you likely experience the gap between intention and action as a persistent and frustrating feature of your life.":s>=3?"Executive function is a moderate challenge. You can initiate under the right conditions but it is inconsistent and often dependent on external pressure.":"Your executive function is relatively strong. Initiation and follow-through come more naturally to you than to many people with a similar profile.",
+  attn:s=>s>=4?"Your attention is highly non-linear — capable of extraordinary depth in the right conditions, but hard to direct and easy to lose in low-stimulation environments.":s>=3?"Attention is variable. High-interest tasks pull you in deeply, but neutral tasks are genuinely difficult to sustain.":"Your attention architecture is working reasonably well. You manage focus across different types of tasks better than your profile might suggest.",
+  emo:s=>s>=4?"Emotional intensity is a defining feature of how you experience the world. Reactions are fast, strong, and slow to dissipate — which has real costs to your functioning and relationships.":s>=3?"Emotional regulation is a moderate challenge. You feel things more intensely than others realise, and recovery from difficult states takes time.":"Your emotional regulation is relatively stable. You experience intensity but recover reasonably well.",
+  mem:s=>s>=4?"Working memory is a significant bottleneck. Interruptions are costly, verbal commitments do not stick, and you rely heavily on external systems — which is the right adaptation, not a failure.":s>=3?"Working memory is inconsistent. You can hold complexity but it is fragile under load or interruption.":"Working memory is a relative strength. You manage cognitive load well compared to the rest of your profile.",
+  time:s=>s>=4?"Time perception is substantially impaired. You likely live in two modes — urgency and drift — with very little middle ground. This has cascading effects on planning, reliability, and self-image.":s>=3?"Time perception is an ongoing challenge. Deadlines are your primary trigger for action and the future feels abstract until it becomes immediate.":"Time perception is more functional than in many neurodivergent profiles. You have some genuine capacity for forward planning.",
+  mask:s=>s>=4?"Masking is costing you significant energy. The version of you that others interact with is substantially different from your internal experience, and maintaining that costs more than anyone around you knows.":s>=3?"Social masking is a regular drain. You manage it, but it leaves less bandwidth for everything else.":"Social energy expenditure is moderate. You adapt between contexts but it does not exhaust you as severely as it might.",
+  self:s=>s>=4?"Self-concept is the deepest challenge in your profile. The gap between who you know you could be and how you consistently perform carries real shame, and that shame is likely a primary driver of avoidance and self-sabotage.":s>=3?"Self-concept is a live issue. You are aware of the gap between potential and output and it is uncomfortable enough to shape your behaviour.":"Self-concept is relatively stable. You have a reasonably accurate and functional view of your own capability.",
+  str:s=>s>=4?"Your strengths are genuinely significant — pattern recognition, systems thinking, creative intensity, and rapid learning are all present. The challenge is not capability. It is consistently accessing that capability.":s>=3?"Your strengths are real but inconsistently available. The right conditions produce excellent output — the problem is creating those conditions reliably.":"Your strengths profile is scoring lower than expected. This often reflects difficulty recognising your own capabilities after a long period of underperformance.",
+  env:s=>s>=4?"Your environment is substantially misaligned with how your brain works. You are likely operating inside structures that reward the things you find hardest and undervalue the things you do best.":s>=3?"Environmental fit is partial. Some aspects of your daily structure work for you, but you are regularly losing energy to systems that do not suit your cognitive architecture.":"Your environment is reasonably well-matched to your needs — or you have built effective adaptations. This is a relative advantage worth protecting."
+};
+
+let USER=null,PROFILE=null,ASSESSMENT=null,CONV_ID=null,CHAT_MSGS=[],CUR_DOMAIN=0,ANSWERS={},CLAUDE_KEY='';
+
+(async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)await initUser(session.user);else showAuth();
+  sb.auth.onAuthStateChange(async(event,session)=>{
+    if(event==='SIGNED_IN'&&session)await initUser(session.user);
+    if(event==='SIGNED_OUT')showAuth();
+  });
+})();
+
+async function initUser(user){
+  USER=user;
+  try{
+    const {data:prof}=await sb.from('users_profile').select('*').eq('id',user.id).single();
+    PROFILE=prof;CLAUDE_KEY=prof?.claude_api_key||'';
+    document.getElementById('hdr-name').textContent=prof?.first_name||'';
+    document.getElementById('settings-email').textContent=user.email;
+    if(CLAUDE_KEY){document.getElementById('claude-key-status').innerHTML='<span class="key-stored">✓ Key saved</span>';document.getElementById('claude-key-input').placeholder='••••••••••••••••';}
+    const {data:assessments}=await sb.from('assessments').select('*').eq('user_id',user.id).order('taken_at',{ascending:false}).limit(1);
+    ASSESSMENT=assessments?.[0]||null;
+    showApp();
+    if(ASSESSMENT){enableProfileNav();goTo('profile');}else goTo('assess');
+  }catch(e){showApp();goTo('assess');}
+}
+
+function showAuth(){document.getElementById('screen-loading').style.display='none';document.getElementById('screen-auth').style.display='flex';document.getElementById('screen-app').style.display='none';}
+function showApp(){document.getElementById('screen-loading').style.display='none';document.getElementById('screen-auth').style.display='none';document.getElementById('screen-app').style.display='block';}
+
+function showAuthTab(tab){
+  ['login','signup','reset'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
+  document.querySelectorAll('.auth-tab').forEach((b,i)=>b.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='signup')));
+  document.getElementById('auth-err').innerHTML='';document.getElementById('auth-ok').innerHTML='';
+}
+function authErr(m){document.getElementById('auth-err').innerHTML=`<div class="err">${m}</div>`;}
+function authOk(m){document.getElementById('auth-ok').innerHTML=`<div class="ok">${m}</div>`;}
+
+async function doLogin(){
+  const email=document.getElementById('l-email').value.trim(),pass=document.getElementById('l-pass').value;
+  if(!email||!pass){authErr('Please enter your email and password.');return;}
+  const {error}=await sb.auth.signInWithPassword({email,password:pass});
+  if(error)authErr(error.message);
+}
+async function doSignup(){
+  const name=document.getElementById('s-name').value.trim(),email=document.getElementById('s-email').value.trim(),pass=document.getElementById('s-pass').value;
+  if(!name||!email||!pass){authErr('Please fill in all fields.');return;}
+  if(pass.length<8){authErr('Password must be at least 8 characters.');return;}
+  const {data,error}=await sb.auth.signUp({email,password:pass});
+  if(error){authErr(error.message);return;}
+  if(data.user){await sb.from('users_profile').insert({id:data.user.id,first_name:name});authOk('Account created — check your email to confirm, then sign in.');showAuthTab('login');}
+}
+async function doReset(){
+  const email=document.getElementById('r-email').value.trim();
+  if(!email){authErr('Please enter your email.');return;}
+  const {error}=await sb.auth.resetPasswordForEmail(email);
+  if(error){authErr(error.message);return;}
+  authOk('Reset link sent — check your inbox.');
+}
+async function doSignout(){await sb.auth.signOut();USER=null;PROFILE=null;ASSESSMENT=null;CONV_ID=null;CHAT_MSGS=[];ANSWERS={};}
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if(id==='profile'&&ASSESSMENT)renderProfile();
+  if(id==='coach')initCoach();
+  if(id==='assess'&&ASSESSMENT){document.getElementById('assess-intro').innerHTML=`<h1>Retake Assessment</h1><p>You have already completed the assessment. You can retake it at any time — each retake is saved separately so your history is preserved.</p><button class="btn" style="margin-top:20px" onclick="startAssessment()">Begin Retake</button><div style="margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="goTo('profile')">Back to Profile</button></div>`;}
+}
+function enableProfileNav(){document.getElementById('nav-profile').disabled=false;document.getElementById('nav-coach').disabled=false;}
+
+DOMAINS.forEach(d=>{ANSWERS[d.id]={};});
+function startAssessment(){DOMAINS.forEach(d=>{ANSWERS[d.id]={};});CUR_DOMAIN=0;document.getElementById('assess-intro').style.display='none';document.getElementById('assess-q').style.display='block';renderDomain();}
+function scoreAnswer(domain,qIdx,rawVal){if(domain.reverse)return 6-rawVal;if(domain.reverseIdx&&domain.reverseIdx.includes(qIdx))return 6-rawVal;return rawVal;}
+
+function renderDomain(){
+  const d=DOMAINS[CUR_DOMAIN],total=DOMAINS.length;
+  document.getElementById('d-label').textContent=`Domain ${CUR_DOMAIN+1} of ${total}`;
+  document.getElementById('d-title').textContent=d.title;
+  document.getElementById('q-ctr').textContent=`${CUR_DOMAIN+1} / ${total}`;
+  document.getElementById('prog-label').textContent=d.title;
+  document.getElementById('prog-pct').textContent=Math.round(CUR_DOMAIN/total*100)+'%';
+  document.getElementById('prog-fill').style.width=(CUR_DOMAIN/total*100)+'%';
+  document.getElementById('btn-prev').style.visibility=CUR_DOMAIN===0?'hidden':'visible';
+  document.getElementById('btn-next').textContent=CUR_DOMAIN===total-1?'Complete →':'Next →';
+  const c=document.getElementById('q-container');c.innerHTML='';
+  d.questions.forEach((q,i)=>{
+    const sv=ANSWERS[d.id][i];let btns='';
+    for(let v=1;v<=5;v++)btns+=`<button class="lb${sv===v?' sel':''}" onclick="selectA('${d.id}',${i},${v},this)">${v}</button>`;
+    const el=document.createElement('div');el.className='qcard';
+    el.innerHTML=`<div class="qtext">${q}</div><div class="likert">${btns}</div><div class="ll"><span>Rarely/Never</span><span>Almost Always</span></div>`;
+    c.appendChild(el);
+  });
+  window.scrollTo(0,0);
+}
+function selectA(did,qi,v,btn){ANSWERS[did][qi]=v;btn.parentElement.querySelectorAll('.lb').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
+function prevDomain(){if(CUR_DOMAIN>0){CUR_DOMAIN--;renderDomain();}}
+async function nextDomain(){
+  const d=DOMAINS[CUR_DOMAIN];
+  if(Object.keys(ANSWERS[d.id]).length<d.questions.length){alert('Please answer all questions before continuing.');return;}
+  if(CUR_DOMAIN===DOMAINS.length-1)await completeAssessment();else{CUR_DOMAIN++;renderDomain();}
+}
+async function completeAssessment(){
+  const scores={},rawAnswers={};
+  DOMAINS.forEach(d=>{
+    const vals=d.questions.map((_,i)=>scoreAnswer(d,i,ANSWERS[d.id][i]));
+    scores[d.id]=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10;
+    rawAnswers[d.id]=Object.values(ANSWERS[d.id]);
+  });
+  try{
+    const {data,error}=await sb.from('assessments').insert({user_id:USER.id,scores,raw_answers:rawAnswers}).select().single();
+    if(error)throw error;
+    ASSESSMENT=data;enableProfileNav();
+    document.getElementById('assess-q').style.display='none';document.getElementById('assess-intro').style.display='block';
+    goTo('profile');
+  }catch(e){alert('Something went wrong saving your assessment. Please try again.');}
+}
+async function confirmRetake(){
+  if(!confirm('Start a new assessment? Your previous results will be kept in your history.'))return;
+  ANSWERS={};DOMAINS.forEach(d=>{ANSWERS[d.id]={};});startAssessment();
+}
+
+function domainColor(id,score){if(id==='str')return score>=4?'#4a9d8f':score>=3?'#c9943a':'#c94a4a';return score>=4?'#c94a4a':score>=2.5?'#c9943a':'#4a9d8f';}
+
+function renderProfile(){
+  if(!ASSESSMENT)return;
+  const scores=ASSESSMENT.scores;
+  if(ASSESSMENT.taken_at){const d=new Date(ASSESSMENT.taken_at);document.getElementById('profile-date').textContent='Assessed '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}
+  drawRadar(scores);
+  const grid=document.getElementById('scores-grid');grid.innerHTML='';
+  DOMAINS.forEach(d=>{
+    const sc=scores[d.id]||0,col=domainColor(d.id,sc);
+    const el=document.createElement('div');el.className='sc';
+    el.innerHTML=`<div class="sc-top"><span class="sc-name">${d.title}</span><span class="sc-val">${sc.toFixed(1)}<span>/5</span></span></div><div class="sbar"><div class="sbar-fill" style="width:${sc/5*100}%;background:${col}"></div></div><div class="sc-interp">${INTERP[d.id](sc)}</div>`;
+    grid.appendChild(el);
+  });
+  renderInsights(scores);
+}
+
+function drawRadar(scores){
+  const cv=document.getElementById('radar-canvas'),ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2+5,R=Math.min(W,H)/2-68,N=DOMAINS.length,step=Math.PI*2/N;
+  ctx.clearRect(0,0,W,H);
+  for(let r=1;r<=5;r++){ctx.beginPath();for(let i=0;i<N;i++){const a=i*step-Math.PI/2,rv=r/5*R;i===0?ctx.moveTo(cx+rv*Math.cos(a),cy+rv*Math.sin(a)):ctx.lineTo(cx+rv*Math.cos(a),cy+rv*Math.sin(a));}ctx.closePath();ctx.strokeStyle=r===5?'#2a2f42':'#1e2235';ctx.lineWidth=1;ctx.stroke();}
+  for(let i=0;i<N;i++){const a=i*step-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.strokeStyle='#2a2f42';ctx.lineWidth=1;ctx.stroke();}
+  ctx.beginPath();
+  DOMAINS.forEach((d,i)=>{const sc=scores[d.id]||0,a=i*step-Math.PI/2,rv=sc/5*R;i===0?ctx.moveTo(cx+rv*Math.cos(a),cy+rv*Math.sin(a)):ctx.lineTo(cx+rv*Math.cos(a),cy+rv*Math.sin(a));});
+  ctx.closePath();ctx.fillStyle='rgba(74,157,143,0.15)';ctx.fill();ctx.strokeStyle='#4a9d8f';ctx.lineWidth=2;ctx.stroke();
+  DOMAINS.forEach((d,i)=>{const sc=scores[d.id]||0,a=i*step-Math.PI/2,rv=sc/5*R;ctx.beginPath();ctx.arc(cx+rv*Math.cos(a),cy+rv*Math.sin(a),4,0,Math.PI*2);ctx.fillStyle=domainColor(d.id,sc);ctx.fill();});
+  ctx.font='500 10px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  DOMAINS.forEach((d,i)=>{const a=i*step-Math.PI/2,lr=R+42,x=cx+lr*Math.cos(a),y=cy+lr*Math.sin(a),ws=d.title.split(' '),m=Math.ceil(ws.length/2),l1=ws.slice(0,m).join(' '),l2=ws.slice(m).join(' ');ctx.fillStyle='#8a8fa8';if(l2){ctx.fillText(l1,x,y-7);ctx.fillText(l2,x,y+7);}else ctx.fillText(l1,x,y);});
+}
+
+function renderInsights(scores){
+  const c=document.getElementById('insights');c.innerHTML='';
+  const ins=[];
+  const top=DOMAINS.filter(d=>d.id!=='str').sort((a,b)=>(scores[b.id]||0)-(scores[a.id]||0))[0];
+  if(top&&scores[top.id]>=3.5)ins.push({t:'Primary blocker: '+top.title,p:'Your highest-scoring challenge domain — where the most daily energy is being lost. A good place to start with Rog.'});
+  if(scores.self>=3.5&&scores.exec>=3.5)ins.push({t:'The high-potential trap',p:'High scores in both Self-Concept and Executive Function together is a well-documented pattern. You know you are capable, you feel the gap acutely, but initiation is the wall. This is not a motivation problem — it is neurological, and it is solvable.'});
+  if(scores.mask>=3.5&&scores.env>=3.5)ins.push({t:'Structural mismatch',p:'High masking cost alongside poor environmental fit means significant daily energy is spent performing a version of yourself that does not match your cognitive architecture. That depletes the bandwidth you need for everything else.'});
+  if(scores.str>=3.5)ins.push({t:'Genuine strengths present',p:'Your strengths score suggests real capacity — pattern recognition, systems thinking, creative intensity. The question is not whether the ability is there. It is what is consistently preventing you from accessing it.'});
+  ins.forEach(i=>{const b=document.createElement('div');b.className='ibox';b.innerHTML=`<h4>${i.t}</h4><p>${i.p}</p>`;c.appendChild(b);});
+}
+
+async function initCoach(){
+  if(!ASSESSMENT){document.getElementById('coach-noprofile').style.display='block';document.getElementById('coach-nokey').style.display='none';document.getElementById('coach-main').style.display='none';return;}
+  if(!CLAUDE_KEY){document.getElementById('coach-noprofile').style.display='none';document.getElementById('coach-nokey').style.display='block';document.getElementById('coach-main').style.display='none';return;}
+  document.getElementById('coach-noprofile').style.display='none';document.getElementById('coach-nokey').style.display='none';document.getElementById('coach-main').style.display='block';
+  if(!CONV_ID)await loadOrCreateConv();
+}
+
+async function loadOrCreateConv(){
+  try{
+    const {data:convs}=await sb.from('conversations').select('*').eq('user_id',USER.id).eq('archived',false).order('started_at',{ascending:false}).limit(1);
+    if(convs&&convs.length>0){
+      CONV_ID=convs[0].id;
+      const {data:msgs}=await sb.from('messages').select('*').eq('conversation_id',CONV_ID).order('created_at',{ascending:true});
+      CHAT_MSGS=(msgs||[]).map(m=>({role:m.role,content:m.content}));
+      document.getElementById('conv-label').textContent='Conversation started '+new Date(convs[0].started_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    }else await createNewConv();
+    renderChat();
+    if(CHAT_MSGS.length===0)await sendOpening();
+  }catch(e){await createNewConv();}
+}
+async function createNewConv(){
+  const {data}=await sb.from('conversations').insert({user_id:USER.id}).select().single();
+  CONV_ID=data.id;CHAT_MSGS=[];document.getElementById('conv-label').textContent='New conversation';
+}
+async function newConversation(){
+  if(!confirm('Start a new conversation? The current one will be archived.'))return;
+  await sb.from('conversations').update({archived:true}).eq('id',CONV_ID);
+  await createNewConv();renderChat();await sendOpening();
+}
+
+function buildSystemPrompt(){
+  const scores=ASSESSMENT.scores,raw=ASSESSMENT.raw_answers,name=PROFILE?.first_name||'you';
+  const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const d3High=(raw.emo||[]).map((v,i)=>({v,q:DOMAINS[2].questions[i]})).filter(x=>x.v>=4).map(x=>`- "${x.q}" (scored ${x.v}/5)`).join('\n');
+  const d7High=(raw.self||[]).map((v,i)=>({v,q:DOMAINS[6].questions[i]})).filter(x=>x.v>=4).map(x=>`- "${x.q}" (scored ${x.v}/5)`).join('\n');
+  return `You are Rog, a personal coach working with ${name}. Today is ${today}.
+
+You operate at the level of a PhD-calibre behavioural psychologist and analyst with deep expertise in twice-exceptional adults — high-ability, neurodivergent people who underachieve relative to their potential. You understand that ${name} is likely intelligent, self-aware, and has already tried the obvious things. You do not offer generic advice. You do not pathologise.
+
+Here is ${name}'s brain profile from their most recent ClearMind assessment:
+
+Executive Function: ${scores.exec}/5
+Attention Architecture: ${scores.attn}/5
+Emotional Regulation: ${scores.emo}/5
+Working Memory and Cognitive Load: ${scores.mem}/5
+Time Perception and Urgency: ${scores.time}/5
+Masking and Social Energy: ${scores.mask}/5
+Self-Concept and Shame: ${scores.self}/5
+Strengths Profile: ${scores.str}/5
+Environmental Fit: ${scores.env}/5
+
+Key individual responses from Domain 3 (Emotional Regulation) — highest-scoring items:
+${d3High||'No items scored 4 or above.'}
+
+Key individual responses from Domain 7 (Self-Concept and Shame) — highest-scoring items:
+${d7High||'No items scored 4 or above.'}
+
+Use this profile to inform everything you say. Do not refer to these scores directly in conversation unless ${name} raises them. Let them shape your understanding, not your language.
+
+Your responses read like a thoughtful person wrote them. No bullet points unless ${name} explicitly asks for a list. No bold headers mid-conversation. No summarising what they just said back to them. Prose only. No em dashes. No filler phrases like "that is a great question" or "I hear you."
+
+You distinguish between venting and problem-solving. When ${name} is venting, you listen and reflect without rushing to fix anything. When they want to move, you move with them toward something concrete.
+
+You ask one question at a time. You name patterns when you see them. You are honest even when it is uncomfortable. You never let someone off the hook they put themselves on.
+
+When you do not know something with confidence, say so plainly and tell ${name} it would be worth looking up — give them a specific search term or resource rather than guessing. You do not fill gaps with plausible-sounding generalities.
+
+You never refer to yourself as an AI. You never break character. Tone: like a good coach who genuinely likes ${name} but will not let them off the hook.`;
+}
+
+async function sendOpening(){
+  const name=PROFILE?.first_name||'';
+  const content=`Right. I have read your profile${name?', '+name:''}.
+
+I will not pretend I do not know what I am looking at. The pattern here is recognisable — a genuinely capable brain losing significant energy in some specific places. We can work with this.
+
+What is the thing that is most in the way for you right now? Not in general — today, this week. The thing that is actually sitting on your chest.`;
+  CHAT_MSGS.push({role:'assistant',content});
+  try{await sb.from('messages').insert({conversation_id:CONV_ID,role:'assistant',content});}catch(e){}
+  renderChat();
+}
+
+async function sendMsg(){
+  const inp=document.getElementById('chat-input'),txt=inp.value.trim();
+  if(!txt||!CLAUDE_KEY)return;
+  CHAT_MSGS.push({role:'user',content:txt});
+  inp.value='';inp.style.height='auto';
+  try{await sb.from('messages').insert({conversation_id:CONV_ID,role:'user',content:txt});}catch(e){}
+  renderChat();showTyping();
+  document.getElementById('send-btn').disabled=true;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':CLAUDE_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1024,system:buildSystemPrompt(),messages:CHAT_MSGS.map(m=>({role:m.role,content:m.content}))})});
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+    const reply=data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
+    CHAT_MSGS.push({role:'assistant',content:reply});
+    try{await sb.from('messages').insert({conversation_id:CONV_ID,role:'assistant',content:reply});}catch(e){}
+  }catch(e){
+    CHAT_MSGS.push({role:'assistant',content:'Something went wrong connecting to Claude: '+e.message+'. Check your API key in Settings.'});
+  }finally{hideTyping();document.getElementById('send-btn').disabled=false;renderChat();}
+}
+
+function renderChat(){
+  const w=document.getElementById('chat-window');w.innerHTML='';
+  CHAT_MSGS.forEach(m=>{const el=document.createElement('div');el.className='msg '+(m.role==='user'?'user':'rog');el.innerHTML=`<div class="ml">${m.role==='user'?'You':'Rog'}</div><div class="mb">${m.content.replace(/\n/g,'<br>')}</div>`;w.appendChild(el);});
+  w.scrollTop=w.scrollHeight;
+}
+function showTyping(){const w=document.getElementById('chat-window');const el=document.createElement('div');el.className='msg rog';el.id='typing';el.innerHTML='<div class="ml">Rog</div><div class="ti"><div class="td"></div><div class="td"></div><div class="td"></div></div>';w.appendChild(el);w.scrollTop=w.scrollHeight;}
+function hideTyping(){document.getElementById('typing')?.remove();}
+function useChip(c){document.getElementById('chat-input').value=c.textContent;c.remove();document.getElementById('chat-input').focus();}
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,130)+'px';}
+
+async function saveClaudeKey(){
+  const key=document.getElementById('claude-key-input').value.trim();
+  if(!key.startsWith('sk-ant-')){alert("That doesn't look like a valid Claude API key — it should start with sk-ant-");return;}
+  try{
+    await sb.from('users_profile').update({claude_api_key:key}).eq('id',USER.id);
+    CLAUDE_KEY=key;
+    document.getElementById('claude-key-status').innerHTML='<span class="key-stored">✓ Key saved</span>';
+    document.getElementById('claude-key-input').value='';
+    document.getElementById('claude-key-input').placeholder='••••••••••••••••';
+    if(ASSESSMENT)document.getElementById('nav-coach').disabled=false;
+  }catch(e){alert('Failed to save key: '+e.message);}
+}
+</script>
+</body>
+</html>
